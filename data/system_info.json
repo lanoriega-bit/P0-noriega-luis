@@ -1,0 +1,9 @@
+{
+  "sistema_operativo": "Windows-10-10.0.26200-SP0",
+  "arquitectura": "AMD64",
+  "version_python": "3.9.7",
+  "modelo_procesador": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+  "nucleos_fisicos": 8,
+  "procesadores_logicos": 8,
+  "memoria_ram_total_gb": 7.36
+}
