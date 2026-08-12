@@ -1,6 +1,7 @@
 """Benchmark de mimatmul frente a NumPy (A @ B).
 
-Genera data/benchmark_results.csv con el tiempo de cada repetición.
+Genera data/benchmark_results.csv con el tiempo de cada repetición y
+figures/benchmark.png con el tiempo promedio por método y tamaño.
 """
 
 import csv
@@ -8,6 +9,10 @@ import sys
 import time
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -34,11 +39,33 @@ def medir(funcion, *argumentos):
     return time.perf_counter() - inicio
 
 
+def graficar(tamanos, promedios_mimatmul, promedios_numpy, ruta_png):
+    """Genera el gráfico con el tiempo promedio por método y tamaño."""
+    ruta_png.parent.mkdir(parents=True, exist_ok=True)
+
+    plt.figure(figsize=(8, 5))
+    plt.plot(tamanos, promedios_mimatmul, marker="o", label="mimatmul")
+    plt.plot(tamanos, promedios_numpy, marker="o", label="NumPy")
+
+    plt.title("Comparación de mimatmul vs NumPy")
+    plt.xlabel("Tamaño de la matriz")
+    plt.ylabel("Tiempo de ejecución (segundos)")
+    plt.legend()
+    plt.grid(True)
+
+    plt.savefig(ruta_png, dpi=200)
+    plt.close()
+
+
 def main():
-    """Ejecuta el benchmark y guarda cada repetición en el CSV."""
+    """Ejecuta el benchmark, guarda el CSV y genera el gráfico."""
     raiz_proyecto = Path(__file__).resolve().parents[1]
     ruta_csv = raiz_proyecto / "data" / "benchmark_results.csv"
+    ruta_png = raiz_proyecto / "figures" / "benchmark.png"
     ruta_csv.parent.mkdir(parents=True, exist_ok=True)
+
+    promedios_mimatmul = []
+    promedios_numpy = []
 
     with ruta_csv.open("w", newline="", encoding="utf-8") as archivo:
         escritor = csv.writer(archivo)
@@ -86,7 +113,13 @@ def main():
                 for i, tiempo in enumerate(tiempos_numpy, start=1)
             ))
 
+            promedios_mimatmul.append(sum(tiempos_mimatmul) / REPETICIONES)
+            promedios_numpy.append(sum(tiempos_numpy) / REPETICIONES)
+
+    graficar(TAMANOS, promedios_mimatmul, promedios_numpy, ruta_png)
+
     print(f"\nResultados guardados en: {ruta_csv}")
+    print(f"Gráfico guardado en: {ruta_png}")
 
 
 if __name__ == "__main__":
